@@ -39,6 +39,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_mover_target_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_mover_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_mover_target_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_mover_target_endpoints : (
         (can(regex("^\\$root$|^\\$web$|^[0-9a-z-]+$", v.storage_container_name))) && (length(v.storage_container_name) >= 3 && length(v.storage_container_name) <= 63) && (!can(regex("^-", v.storage_container_name)))
       )
     ])
@@ -52,6 +68,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
